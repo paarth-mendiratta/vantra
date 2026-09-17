@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.6
+        env:
+          POSTGRES_USER: vantra
+          POSTGRES_PASSWORD: vantra
+          POSTGRES_DB: vantra
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vantra"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      VANTRA_DATABASE_URL: postgresql://vantra:vantra@localhost:5432/vantra
+      VANTRA_TEST_API: http://localhost:8899
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: vantra-api
+        run: |
+          pip install fastapi "uvicorn[standard]" pydantic pydantic-settings \
+            psqlpy httpx numpy scipy pillow python-multipart jinja2 reportlab \
+            pypdf requests pytest pytest-cov
+
+      - name: Init database schema
+        working-directory: vantra-api
+        run: |
+          psql "$VANTRA_DATABASE_URL" -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
+          python scripts/apply_schema.py
+
+      - name: Seed test data
+        working-directory: vantra-api
+        run: |
+          python scripts/seed_history.py --fast --days 3
+          python scripts/seed_demo.py
+
+      - name: Run test suite with coverage
+        working-directory: vantra-api
+        run: |
+          python -m pytest tests/ -v --cov=app --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: vantra-api/coverage.xml

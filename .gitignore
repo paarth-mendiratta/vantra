@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# data (large datasets, models, corpora — not for git)
+data/
+*.pt
+*.parquet
+*.zip
+*.aiff
+
+# runtime
+*.log
+/tmp/
+.DS_Store
+
+# env
+.env

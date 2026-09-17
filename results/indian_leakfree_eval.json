@@ -1,0 +1,161 @@
+[
+ {
+  "name": "ft_inC_from_inB1/recognizer.pt",
+  "n_images": 312,
+  "n_unique_plates": 152,
+  "exact": 157,
+  "exact_pct": 50.3,
+  "exact_pct_ci95": [
+   44.8,
+   55.8
+  ],
+  "plate_level_exact_pct": 54.6,
+  "char_pct": 87.1,
+  "mean_conf_correct": 0.982,
+  "mean_conf_wrong": 0.843,
+  "by_condition": {
+   "bright": {
+    "n": 65,
+    "exact_pct": 40.0,
+    "char_pct": 86.3
+   },
+   "dark": {
+    "n": 10,
+    "exact_pct": 80.0,
+    "char_pct": 95.8
+   },
+   "large(>160px)": {
+    "n": 107,
+    "exact_pct": 52.3,
+    "char_pct": 89.0
+   },
+   "medium(80-160px)": {
+    "n": 126,
+    "exact_pct": 50.8,
+    "char_pct": 88.2
+   },
+   "normal": {
+    "n": 534,
+    "exact_pct": 51.5,
+    "char_pct": 87.7
+   },
+   "small(<80px)": {
+    "n": 79,
+    "exact_pct": 46.8,
+    "char_pct": 82.7
+   },
+   "squished(<2.0)": {
+    "n": 11,
+    "exact_pct": 18.2,
+    "char_pct": 49.5
+   },
+   "wide(>5.5)": {
+    "n": 4,
+    "exact_pct": 75.0,
+    "char_pct": 97.4
+   }
+  },
+  "error_examples": [
+   {
+    "target": "DL1N4268",
+    "pred": "DLAN4265",
+    "conf": 0.84
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02BQ862N",
+    "conf": 0.88
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH020Q9625",
+    "conf": 0.83
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02HQ9625",
+    "conf": 0.89
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MHL02BQ9628",
+    "conf": 0.95
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02BQ9625",
+    "conf": 0.86
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02B05628",
+    "conf": 0.91
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02HQ9628",
+    "conf": 0.94
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02HQ9625",
+    "conf": 0.9
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "WH02HQ9626",
+    "conf": 0.93
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02BQ9625",
+    "conf": 0.9
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02HQ9625",
+    "conf": 0.93
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02UQ9625",
+    "conf": 0.88
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MB02DQ9625",
+    "conf": 0.88
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02HQ3025",
+    "conf": 0.84
+   },
+   {
+    "target": "MH02BQ9628",
+    "pred": "MH02BQ9629",
+    "conf": 0.92
+   },
+   {
+    "target": "PB04S4253",
+    "pred": "PBQ4S4253",
+    "conf": 0.93
+   },
+   {
+    "target": "UP65CM21149",
+    "pred": "GPCM2149",
+    "conf": 0.79
+   },
+   {
+    "target": "AR169723",
+    "pred": "AR89723",
+    "conf": 0.77
+   },
+   {
+    "target": "RJ23CB2272",
+    "pred": "RJ23C82272",
+    "conf": 0.93
+   }
+  ]
+ }
+]

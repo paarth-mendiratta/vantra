@@ -1,0 +1,618 @@
+[
+ {
+  "name": "pretrained",
+  "n": 1047,
+  "exact": 20,
+  "exact_pct": 1.9,
+  "char_pct": 37.5,
+  "mean_conf_correct": 0.938,
+  "mean_conf_wrong": 0.704,
+  "conf_p10_correct": 0.881,
+  "by_condition": {
+   "bright": {
+    "n": 102,
+    "exact_pct": 4.9,
+    "char_pct": 50.4
+   },
+   "dark": {
+    "n": 61,
+    "exact_pct": 1.6,
+    "char_pct": 30.1
+   },
+   "large(>160px)": {
+    "n": 175,
+    "exact_pct": 4.6,
+    "char_pct": 43.8
+   },
+   "medium(80-160px)": {
+    "n": 630,
+    "exact_pct": 1.3,
+    "char_pct": 41.6
+   },
+   "normal": {
+    "n": 1432,
+    "exact_pct": 1.4,
+    "char_pct": 40.4
+   },
+   "small(<80px)": {
+    "n": 242,
+    "exact_pct": 1.7,
+    "char_pct": 21.3
+   },
+   "squished(<2.0)": {
+    "n": 496,
+    "exact_pct": 2.8,
+    "char_pct": 25.9
+   },
+   "taiwan": {
+    "n": 259,
+    "exact_pct": 5.4,
+    "char_pct": 38.8
+   },
+   "us/eu": {
+    "n": 788,
+    "exact_pct": 0.8,
+    "char_pct": 37.1
+   },
+   "wide(>5.5)": {
+    "n": 3,
+    "exact_pct": 0.0,
+    "char_pct": 16.0
+   }
+  },
+  "error_examples": [
+   {
+    "target": "TIF22261",
+    "pred": "IMal",
+    "conf": 0.56,
+    "source": "us/eu"
+   },
+   {
+    "target": "MUR6785",
+    "pred": "4u67e5)",
+    "conf": 0.63,
+    "source": "us/eu"
+   },
+   {
+    "target": "38731",
+    "pred": "bu",
+    "conf": 0.66,
+    "source": "us/eu"
+   },
+   {
+    "target": "81821870",
+    "pred": "Jz",
+    "conf": 0.29,
+    "source": "us/eu"
+   },
+   {
+    "target": "51F69881",
+    "pred": "6E-69880",
+    "conf": 0.91,
+    "source": "us/eu"
+   },
+   {
+    "target": "51G49160",
+    "pred": "610-491.60",
+    "conf": 0.9,
+    "source": "us/eu"
+   },
+   {
+    "target": "69892",
+    "pred": "B6i2",
+    "conf": 0.75,
+    "source": "us/eu"
+   },
+   {
+    "target": "47281",
+    "pred": "L72 81",
+    "conf": 0.88,
+    "source": "us/eu"
+   },
+   {
+    "target": "58250",
+    "pred": "758260",
+    "conf": 0.97,
+    "source": "us/eu"
+   },
+   {
+    "target": "51F44614",
+    "pred": "6E.44614",
+    "conf": 0.87,
+    "source": "us/eu"
+   },
+   {
+    "target": "259",
+    "pred": "650",
+    "conf": 0.59,
+    "source": "us/eu"
+   },
+   {
+    "target": "SUBTOTALS",
+    "pred": "ureuE",
+    "conf": 0.65,
+    "source": "us/eu"
+   },
+   {
+    "target": "51A89714",
+    "pred": "64-89744",
+    "conf": 0.79,
+    "source": "us/eu"
+   },
+   {
+    "target": "51A25668",
+    "pred": "{644.256.68",
+    "conf": 0.76,
+    "source": "us/eu"
+   },
+   {
+    "target": "GTA30001",
+    "pred": "Jazuu",
+    "conf": 0.78,
+    "source": "us/eu"
+   }
+  ]
+ },
+ {
+  "name": "finetuned-ft_r4_cont_from_r3/recognizer.pt",
+  "n": 1047,
+  "exact": 494,
+  "exact_pct": 47.2,
+  "char_pct": 78.4,
+  "mean_conf_correct": 0.982,
+  "mean_conf_wrong": 0.748,
+  "conf_p10_correct": 0.947,
+  "by_condition": {
+   "bright": {
+    "n": 102,
+    "exact_pct": 64.7,
+    "char_pct": 85.9
+   },
+   "dark": {
+    "n": 61,
+    "exact_pct": 44.3,
+    "char_pct": 78.7
+   },
+   "large(>160px)": {
+    "n": 175,
+    "exact_pct": 60.0,
+    "char_pct": 85.0
+   },
+   "medium(80-160px)": {
+    "n": 630,
+    "exact_pct": 54.6,
+    "char_pct": 84.5
+   },
+   "normal": {
+    "n": 1432,
+    "exact_pct": 53.8,
+    "char_pct": 81.7
+   },
+   "small(<80px)": {
+    "n": 242,
+    "exact_pct": 18.6,
+    "char_pct": 55.9
+   },
+   "squished(<2.0)": {
+    "n": 496,
+    "exact_pct": 24.8,
+    "char_pct": 64.8
+   },
+   "taiwan": {
+    "n": 259,
+    "exact_pct": 51.7,
+    "char_pct": 80.0
+   },
+   "us/eu": {
+    "n": 788,
+    "exact_pct": 45.7,
+    "char_pct": 77.8
+   },
+   "wide(>5.5)": {
+    "n": 3,
+    "exact_pct": 33.3,
+    "char_pct": 76.0
+   }
+  },
+  "error_examples": [
+   {
+    "target": "TIF22261",
+    "pred": "AR2226",
+    "conf": 0.69,
+    "source": "us/eu"
+   },
+   {
+    "target": "38731",
+    "pred": "38931",
+    "conf": 0.79,
+    "source": "us/eu"
+   },
+   {
+    "target": "81821870",
+    "pred": "5TG21870",
+    "conf": 0.68,
+    "source": "us/eu"
+   },
+   {
+    "target": "69892",
+    "pred": "69",
+    "conf": 0.83,
+    "source": "us/eu"
+   },
+   {
+    "target": "259",
+    "pred": "235",
+    "conf": 0.75,
+    "source": "us/eu"
+   },
+   {
+    "target": "SUBTOTALS",
+    "pred": "ST02678",
+    "conf": 0.68,
+    "source": "us/eu"
+   },
+   {
+    "target": "GTA30001",
+    "pred": "STA300",
+    "conf": 0.81,
+    "source": "us/eu"
+   },
+   {
+    "target": "75992",
+    "pred": "7992",
+    "conf": 0.86,
+    "source": "us/eu"
+   },
+   {
+    "target": "KA7436",
+    "pred": "KA4536",
+    "conf": 0.81,
+    "source": "us/eu"
+   },
+   {
+    "target": "GIF27029",
+    "pred": "SIFT2S",
+    "conf": 0.56,
+    "source": "us/eu"
+   },
+   {
+    "target": "BARTELL",
+    "pred": "GT8",
+    "conf": 0.45,
+    "source": "us/eu"
+   },
+   {
+    "target": "5395",
+    "pred": "8335",
+    "conf": 0.89,
+    "source": "us/eu"
+   },
+   {
+    "target": "519919",
+    "pred": "5",
+    "conf": 0.84,
+    "source": "us/eu"
+   },
+   {
+    "target": "SIF35613",
+    "pred": "SIF3561",
+    "conf": 0.84,
+    "source": "us/eu"
+   },
+   {
+    "target": "5TA05227",
+    "pred": "STA05227",
+    "conf": 0.96,
+    "source": "us/eu"
+   }
+  ]
+ },
+ {
+  "name": "finetuned-ft_r3_alldata_e6/recognizer.pt",
+  "n": 1047,
+  "exact": 501,
+  "exact_pct": 47.9,
+  "char_pct": 78.3,
+  "mean_conf_correct": 0.977,
+  "mean_conf_wrong": 0.68,
+  "conf_p10_correct": 0.926,
+  "by_condition": {
+   "bright": {
+    "n": 102,
+    "exact_pct": 62.7,
+    "char_pct": 85.2
+   },
+   "dark": {
+    "n": 61,
+    "exact_pct": 44.3,
+    "char_pct": 78.5
+   },
+   "large(>160px)": {
+    "n": 175,
+    "exact_pct": 61.1,
+    "char_pct": 84.0
+   },
+   "medium(80-160px)": {
+    "n": 630,
+    "exact_pct": 55.6,
+    "char_pct": 84.3
+   },
+   "normal": {
+    "n": 1432,
+    "exact_pct": 55.1,
+    "char_pct": 81.8
+   },
+   "small(<80px)": {
+    "n": 242,
+    "exact_pct": 18.2,
+    "char_pct": 56.7
+   },
+   "squished(<2.0)": {
+    "n": 496,
+    "exact_pct": 24.4,
+    "char_pct": 64.4
+   },
+   "taiwan": {
+    "n": 259,
+    "exact_pct": 51.4,
+    "char_pct": 78.9
+   },
+   "us/eu": {
+    "n": 788,
+    "exact_pct": 46.7,
+    "char_pct": 78.1
+   },
+   "wide(>5.5)": {
+    "n": 3,
+    "exact_pct": 33.3,
+    "char_pct": 64.0
+   }
+  },
+  "error_examples": [
+   {
+    "target": "TIF22261",
+    "pred": "R2226",
+    "conf": 0.59,
+    "source": "us/eu"
+   },
+   {
+    "target": "38731",
+    "pred": "88731",
+    "conf": 0.72,
+    "source": "us/eu"
+   },
+   {
+    "target": "81821870",
+    "pred": "T21870",
+    "conf": 0.66,
+    "source": "us/eu"
+   },
+   {
+    "target": "51F69881",
+    "pred": "51F59881",
+    "conf": 0.95,
+    "source": "us/eu"
+   },
+   {
+    "target": "69892",
+    "pred": "68",
+    "conf": 0.79,
+    "source": "us/eu"
+   },
+   {
+    "target": "259",
+    "pred": "235",
+    "conf": 0.71,
+    "source": "us/eu"
+   },
+   {
+    "target": "SUBTOTALS",
+    "pred": "ST0878",
+    "conf": 0.47,
+    "source": "us/eu"
+   },
+   {
+    "target": "GTA30001",
+    "pred": "STA300",
+    "conf": 0.66,
+    "source": "us/eu"
+   },
+   {
+    "target": "75992",
+    "pred": "75392",
+    "conf": 0.73,
+    "source": "us/eu"
+   },
+   {
+    "target": "KA7436",
+    "pred": "KA436",
+    "conf": 0.7,
+    "source": "us/eu"
+   },
+   {
+    "target": "GIF27029",
+    "pred": "SIFTZ62S",
+    "conf": 0.55,
+    "source": "us/eu"
+   },
+   {
+    "target": "BARTELL",
+    "pred": "GT",
+    "conf": 0.33,
+    "source": "us/eu"
+   },
+   {
+    "target": "5395",
+    "pred": "8385",
+    "conf": 0.6,
+    "source": "us/eu"
+   },
+   {
+    "target": "519919",
+    "pred": "5699",
+    "conf": 0.59,
+    "source": "us/eu"
+   },
+   {
+    "target": "SIF35613",
+    "pred": "SIF356",
+    "conf": 0.81,
+    "source": "us/eu"
+   }
+  ]
+ },
+ {
+  "name": "finetuned+indian-pp",
+  "n": 1047,
+  "exact": 501,
+  "exact_pct": 47.9,
+  "char_pct": 78.3,
+  "mean_conf_correct": 0.977,
+  "mean_conf_wrong": 0.68,
+  "conf_p10_correct": 0.926,
+  "by_condition": {
+   "bright": {
+    "n": 102,
+    "exact_pct": 62.7,
+    "char_pct": 85.2
+   },
+   "dark": {
+    "n": 61,
+    "exact_pct": 44.3,
+    "char_pct": 78.5
+   },
+   "large(>160px)": {
+    "n": 175,
+    "exact_pct": 61.1,
+    "char_pct": 84.0
+   },
+   "medium(80-160px)": {
+    "n": 630,
+    "exact_pct": 55.6,
+    "char_pct": 84.3
+   },
+   "normal": {
+    "n": 1432,
+    "exact_pct": 55.1,
+    "char_pct": 81.8
+   },
+   "small(<80px)": {
+    "n": 242,
+    "exact_pct": 18.2,
+    "char_pct": 56.7
+   },
+   "squished(<2.0)": {
+    "n": 496,
+    "exact_pct": 24.4,
+    "char_pct": 64.4
+   },
+   "taiwan": {
+    "n": 259,
+    "exact_pct": 51.4,
+    "char_pct": 78.9
+   },
+   "us/eu": {
+    "n": 788,
+    "exact_pct": 46.7,
+    "char_pct": 78.1
+   },
+   "wide(>5.5)": {
+    "n": 3,
+    "exact_pct": 33.3,
+    "char_pct": 64.0
+   }
+  },
+  "error_examples": [
+   {
+    "target": "TIF22261",
+    "pred": "R2226",
+    "conf": 0.59,
+    "source": "us/eu"
+   },
+   {
+    "target": "38731",
+    "pred": "88731",
+    "conf": 0.72,
+    "source": "us/eu"
+   },
+   {
+    "target": "81821870",
+    "pred": "T21870",
+    "conf": 0.66,
+    "source": "us/eu"
+   },
+   {
+    "target": "51F69881",
+    "pred": "51F59881",
+    "conf": 0.95,
+    "source": "us/eu"
+   },
+   {
+    "target": "69892",
+    "pred": "68",
+    "conf": 0.79,
+    "source": "us/eu"
+   },
+   {
+    "target": "259",
+    "pred": "235",
+    "conf": 0.71,
+    "source": "us/eu"
+   },
+   {
+    "target": "SUBTOTALS",
+    "pred": "ST0878",
+    "conf": 0.47,
+    "source": "us/eu"
+   },
+   {
+    "target": "GTA30001",
+    "pred": "STA300",
+    "conf": 0.66,
+    "source": "us/eu"
+   },
+   {
+    "target": "75992",
+    "pred": "75392",
+    "conf": 0.73,
+    "source": "us/eu"
+   },
+   {
+    "target": "KA7436",
+    "pred": "KA436",
+    "conf": 0.7,
+    "source": "us/eu"
+   },
+   {
+    "target": "GIF27029",
+    "pred": "SIFTZ62S",
+    "conf": 0.55,
+    "source": "us/eu"
+   },
+   {
+    "target": "BARTELL",
+    "pred": "GT",
+    "conf": 0.33,
+    "source": "us/eu"
+   },
+   {
+    "target": "5395",
+    "pred": "8385",
+    "conf": 0.6,
+    "source": "us/eu"
+   },
+   {
+    "target": "519919",
+    "pred": "5699",
+    "conf": 0.59,
+    "source": "us/eu"
+   },
+   {
+    "target": "SIF35613",
+    "pred": "SIF356",
+    "conf": 0.81,
+    "source": "us/eu"
+   }
+  ]
+ }
+]

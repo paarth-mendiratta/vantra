@@ -1,0 +1,124 @@
+{
+ "val_selection": {
+  "strategy": "borda",
+  "results": {
+   "char_vote_conf": {
+    "n": 100,
+    "exact_pct": 65.0,
+    "char_pct": 92.6
+   },
+   "char_vote_conf2": {
+    "n": 100,
+    "exact_pct": 65.0,
+    "char_pct": 92.6
+   },
+   "majority_vote": {
+    "n": 100,
+    "exact_pct": 66.0,
+    "char_pct": 92.7
+   },
+   "conf_weighted_string": {
+    "n": 100,
+    "exact_pct": 66.0,
+    "char_pct": 92.7
+   },
+   "borda": {
+    "n": 100,
+    "exact_pct": 67.0,
+    "char_pct": 92.8
+   }
+  }
+ },
+ "test": {
+  "indian_test/char_vote_conf": {
+   "n": 312,
+   "exact_pct": 50.3,
+   "char_pct": 86.4
+  },
+  "indian_test/char_vote_conf2": {
+   "n": 312,
+   "exact_pct": 50.3,
+   "char_pct": 86.5
+  },
+  "indian_test/majority_vote": {
+   "n": 312,
+   "exact_pct": 54.5,
+   "char_pct": 87.9
+  },
+  "indian_test/conf_weighted_string": {
+   "n": 312,
+   "exact_pct": 54.5,
+   "char_pct": 87.9
+  },
+  "indian_test/borda": {
+   "n": 312,
+   "exact_pct": 54.5,
+   "char_pct": 88.0
+  },
+  "indian_test/single_r3": {
+   "n": 312,
+   "exact_pct": 30.4,
+   "char_pct": 76.7
+  },
+  "indian_test/single_inA1": {
+   "n": 312,
+   "exact_pct": 51.9,
+   "char_pct": 87.7
+  },
+  "indian_test/single_inA2": {
+   "n": 312,
+   "exact_pct": 53.2,
+   "char_pct": 87.5
+  },
+  "indian_test/single_inB1_sub": {
+   "n": 312,
+   "exact_pct": 45.8,
+   "char_pct": 84.8
+  },
+  "intl_test/char_vote_conf": {
+   "n": 1047,
+   "exact_pct": 35.4,
+   "char_pct": 68.7
+  },
+  "intl_test/char_vote_conf2": {
+   "n": 1047,
+   "exact_pct": 35.4,
+   "char_pct": 68.5
+  },
+  "intl_test/majority_vote": {
+   "n": 1047,
+   "exact_pct": 45.3,
+   "char_pct": 72.5
+  },
+  "intl_test/conf_weighted_string": {
+   "n": 1047,
+   "exact_pct": 45.3,
+   "char_pct": 72.5
+  },
+  "intl_test/borda": {
+   "n": 1047,
+   "exact_pct": 45.3,
+   "char_pct": 71.3
+  },
+  "intl_test/single_r3": {
+   "n": 1047,
+   "exact_pct": 47.9,
+   "char_pct": 78.3
+  },
+  "intl_test/single_inA1": {
+   "n": 1047,
+   "exact_pct": 29.9,
+   "char_pct": 65.8
+  },
+  "intl_test/single_inA2": {
+   "n": 1047,
+   "exact_pct": 33.0,
+   "char_pct": 66.6
+  },
+  "intl_test/single_inB1_sub": {
+   "n": 1047,
+   "exact_pct": 47.2,
+   "char_pct": 78.3
+  }
+ }
+}
