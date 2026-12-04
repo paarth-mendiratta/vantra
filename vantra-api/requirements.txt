@@ -14,4 +14,11 @@ pypdf
 requests
 pytest
 pytest-cov
+# PARSeq production inference (no Lightning/training framework required)
+torch
+torchvision
+timm==0.9.16
+huggingface-hub==0.20.3
+safetensors==0.7.0
+# Historical EasyOCR training and benchmark scripts
 easyocr

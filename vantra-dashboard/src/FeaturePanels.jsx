@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
 // ---------- Compare view ----------
-export function ComparePanel({ onCompare, compareResult, comparePlates, setComparePlates }) {
+export function ComparePanel({ onCompare, compareResult, comparePlates, setComparePlates,
+                              onRemovePlate }) {
   const [input, setInput] = useState('')
 
   const add = () => {
@@ -11,7 +12,9 @@ export function ComparePanel({ onCompare, compareResult, comparePlates, setCompa
     }
     setInput('')
   }
-  const remove = (p) => setComparePlates(comparePlates.filter(x => x !== p))
+  const remove = (p) => (onRemovePlate
+    ? onRemovePlate(p)
+    : setComparePlates(comparePlates.filter(x => x !== p)))
   const run = () => comparePlates.length >= 2 && onCompare()
 
   return (
@@ -45,6 +48,32 @@ export function ComparePanel({ onCompare, compareResult, comparePlates, setCompa
         <>
           <h3>Shared timeline</h3>
           <Timeline compareResult={compareResult} />
+          <div style={{ marginTop: 10 }}>
+            {compareResult.trajectories.map((t, i) => {
+              const cams = t.detections.map(d => d.camera_id.replace('CAM', ''))
+              const first = t.detections[0]?.ts.slice(11, 19)
+              const last = t.detections[t.detections.length - 1]?.ts.slice(11, 19)
+              return (
+                <div key={t.plate} style={{
+                  display: 'flex', alignItems: 'center', gap: 8,
+                  padding: '5px 8px', marginBottom: 4, borderRadius: 6,
+                  background: 'var(--bg)', border: `1px solid ${CMP_COLORS[i % 6]}55`,
+                  fontFamily: 'ui-monospace, monospace', fontSize: 12,
+                }}>
+                  <span style={{ color: CMP_COLORS[i % 6], fontWeight: 700 }}>●</span>
+                  <span style={{ fontWeight: 700, letterSpacing: 0.5 }}>{t.plate}</span>
+                  <span style={{ color: 'var(--muted)' }}>
+                    {t.detections.length} dets
+                  </span>
+                  <span style={{ color: 'var(--muted)' }}>{first}–{last}</span>
+                  <span style={{ flex: 1 }} />
+                  <span style={{ color: 'var(--muted)', fontSize: 11 }}>
+                    via {cams.join(' → ')}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
           {compareResult.convoys?.length > 0 && (
             <>
               <h3 style={{ marginTop: 10 }}>Co-location / convoy evidence</h3>
@@ -77,15 +106,19 @@ function Timeline({ compareResult }) {
     <div className="timeline">
       {compareResult.trajectories.map((t, i) => (
         <div key={t.plate} className="tl-row">
-          <span className="tl-label" style={{ color: CMP_COLORS[i % 6] }}>{t.plate.slice(-4)}</span>
+          <span className="tl-label" style={{ color: CMP_COLORS[i % 6] }} title={t.plate}>{t.plate}</span>
           <div className="tl-track">
-            {t.detections.map((d, j) => (
-              <span key={j} className="tl-dot" title={`${d.camera_id} ${d.ts.slice(11, 19)}`}
-                    style={{
-                      left: `${(new Date(d.ts).getTime() - t0) / span * 100}%`,
-                      background: CMP_COLORS[i % 6],
-                    }} />
-            ))}
+            {t.detections.map((d, j) => {
+              const pct = (new Date(d.ts).getTime() - t0) / span
+              // inset 3%..97% so the 10px dot stays fully inside the track at both ends
+              return (
+                <span key={j} className="tl-dot" title={`${d.camera_id} ${d.ts.slice(11, 19)}`}
+                      style={{
+                        left: `${3 + pct * 94}%`,
+                        background: CMP_COLORS[i % 6],
+                      }} />
+              )
+            })}
           </div>
         </div>
       ))}

@@ -171,6 +171,17 @@ export default function CityMap({
         }).addTo(g)
         m.bindTooltip(`${ct.plate} @ ${d.camera_id}`, { direction: 'top' })
       })
+      // plate label at the first detection so each vehicle is identified on the map
+      if (ct.detections.length) {
+        const d0 = ct.detections[0]
+        L.tooltip({
+          permanent: true, direction: 'top', offset: [0, -12],
+          className: 'cmp-plate-label', opacity: 1, interactive: false,
+        })
+          .setLatLng([d0.lat, d0.lng])
+          .setContent(ct.plate)
+          .addTo(g)
+      }
     })
     if (allPts.length) map.current.fitBounds(L.latLngBounds(allPts).pad(0.25))
   }, [compareTrajectories])

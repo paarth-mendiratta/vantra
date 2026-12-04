@@ -1,5 +1,6 @@
 """VANTRA API — FastAPI application."""
 from __future__ import annotations
+from contextlib import asynccontextmanager
 
 from pathlib import Path
 
@@ -8,10 +9,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.ml.parseq import load_recognizer, model_info
 from app.routers import cameras, search, trajectories, analytics, alerts, ingest, demo, live, features, video_live
 
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    load_recognizer()
+    yield
+
+
 app = FastAPI(title="VANTRA API", version="1.0.0",
-              description="City-wide multi-camera ANPR trajectory tracking & analytics")
+              description="City-wide multi-camera ANPR trajectory tracking & analytics",
+              lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -41,4 +50,4 @@ app.mount("/images", StaticFiles(directory=str(settings.image_dir)), name="image
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "vantra-api"}
+    return {"status": "ok", "service": "vantra-api", "ocr": model_info()}

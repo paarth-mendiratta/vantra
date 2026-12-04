@@ -33,9 +33,25 @@ class TestOCR:
             ok += (text == s.plate and conf > 0.4)
         assert ok >= 6   # clean plates must read reliably (DL model: conf ~0.6-0.95)
 
-    def test_confidence_collapses_on_degenerate_reads(self):
-        """Garbage reads (e.g. all-bars 'IIIIIIIIII') must carry conf <= 0.25."""
-        assert ocr.read_plate.__module__ == "app.ml.ocr"
+    @pytest.mark.parametrize("raw_text", ["KA1", "IIIIIIAB"], ids=["short-read", "repeated-character-boundary"])
+    def test_confidence_collapses_on_degenerate_reads(self, monkeypatch, raw_text):
+        """High model confidence cannot make short or repetitive text a strong read."""
+        monkeypatch.setenv("VANTRA_VLM_FALLBACK", "0")
+        monkeypatch.setattr(ocr, "recognize", lambda image: (raw_text, 0.99))
+        sample = imagegen.generate_sample(condition="clean", seed=11)
+        _, confidence = ocr.read_plate(sample.plate_img)
+        assert 0.0 <= confidence <= 0.30
+
+    def test_model_load_failure_propagates(self, monkeypatch):
+        """A missing model must stop OCR instead of returning a fallback plate."""
+        def unavailable(image):
+            raise FileNotFoundError("PARSeq checkpoint is missing")
+
+        monkeypatch.setenv("VANTRA_VLM_FALLBACK", "0")
+        monkeypatch.setattr(ocr, "recognize", unavailable)
+        sample = imagegen.generate_sample(condition="clean", seed=11)
+        with pytest.raises(FileNotFoundError):
+            ocr.read_plate(sample.plate_img)
 
     def test_detect_and_read_on_vehicle_image(self):
         s = imagegen.generate_sample(plate="KA01AB1234", condition="clean", seed=11)

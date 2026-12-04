@@ -1,71 +1,36 @@
-"""Real-world OCR validation against public datasets — HONEST results.
+"""Validate the local PARSeq OCR pipeline against supplied real-world plate labels.
 
-Datasets:
-1. Datacluster Labs "Indian Number Plates Dataset" (HuggingFace, CC BY-NC-ND 4.0),
-   47 mobile photos with VOC bounding boxes. FINDING: the public sample release
-   redacts the plate regions to solid gray — usable only as a detection benchmark
-   in principle, and even the annotated boxes are grayed out, so it yields no
-   usable signal at all.
-2. sonnetechnology/license-plate-text-recognition-full (HuggingFace, CC BY 4.0),
-   test split: 882 REAL photos (mostly US/EU plates) with plate bounding boxes and
-   ground-truth text. This is the actual validation set.
+Uses the existing sonnetechnology/license-plate-text-recognition-full test parquet
+and its annotated first plate crop per row. The supplied text includes TrOCR
+pseudo-labels, so scores measure annotation agreement, not independently verified
+recognition accuracy. This historically reused split is not a fresh test and a
+single recognizer run cannot establish a globally best OCR model.
 
-Measured result (both binarization polarities tried per crop, best-confidence read):
-  - 792 plates with >=3-char ground truth evaluated
-  - exact matches: 0 (0.0%)
-  - reads above confidence 0.30: 303 (38.3%) — but character accuracy on those
-    reads: 1.6%
-
-CONCLUSION (stated honestly in METRICS.md): the template-matching OCR built for
-this hackathon renders and matches ONE font family on clean synthetic imagery.
-It does not transfer to real photographs: real plates vary in font, aspect,
-perspective, lighting, and resolution (median crop here is 92x79 px, glyph
-heights well below the 40px template scale). The architecture anticipates this —
-`app/ml/ocr.py:read_plate` is the documented swap point for PaddleOCR/CRNN in
-production (see NOTES.md "Stand-ins for production ML components").
-
-Run: python scripts/validate_realworld.py   (writes docs/REALWORLD_OCR.md)
+Run: python scripts/validate_realworld.py [--output results/report.json]
+Writes machine-readable results under results/ by default; historical
+docs/REALWORLD_OCR.md and benchmark artifacts are never rewritten.
 """
 from __future__ import annotations
 
+import argparse
 import io
+import json
+import os
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import numpy as np
 import pyarrow.parquet as pq
 from PIL import Image
 
 from app.config import REPO_ROOT
-from app.ml import ocr
+from app.ml import ocr, parseq
 
 PARQUET = REPO_ROOT / "data" / "realworld" / "test.parquet"
-REPORT = REPO_ROOT / "docs" / "REALWORLD_OCR.md"
-
-
-def read_inverted(crop: Image.Image) -> tuple[str, float]:
-    """Read a dark-background plate (US style): ink = bright pixels."""
-    best = ("", 0.0)
-    for th in (128, 150, 170, 190, 110):
-        g = np.asarray(crop.convert("L"), dtype=np.float32) / 255.0
-        H, W = g.shape
-        core = g[8:62, 3:W - 3]
-        mask = (core > th / 255.0).astype(np.float32)
-        segs = ocr._segments(mask, 2, 8, 0)
-        if not segs:
-            continue
-        chars, confs = [], []
-        for a, b in segs:
-            ch, m = ocr._match_cell(mask[:, a:b])
-            chars.append(ch)
-            confs.append(m)
-        conf = float(np.mean(confs))
-        if conf > best[1]:
-            best = ("".join(chars), conf)
-    return best
+CONFIDENCE_THRESHOLD = 0.30
 
 
 def lev(a: str, b: str) -> int:
@@ -81,73 +46,88 @@ def lev(a: str, b: str) -> int:
 
 
 def main() -> None:
-    t = pq.read_table(str(PARQUET))
-    rows = t.to_pylist()
-    n = exact = readable = 0
-    char_correct = n_chars = 0
-    for r in rows:
-        tgt = re.sub(r"[^A-Z0-9]", "", r["target"][0].upper())
-        if len(tgt) < 3:
-            continue
-        bb = r["bbox"][0]
-        img = Image.open(io.BytesIO(r["image"]["bytes"])).convert("RGB")
-        crop = img.crop((int(bb[0]), int(bb[1]), int(bb[2]), int(bb[3])))
-        # DL recognizer handles polarity/scale internally (upscales as needed);
-        # no resize-to-300x80 (that destroyed real-crop aspect ratios)
-        text, conf = ocr.read_plate(crop)
-        n += 1
-        if text and conf > 0.30:
-            readable += 1
-            d = lev(text, tgt)
-            char_correct += max(0, len(tgt) - d)
-            n_chars += len(tgt)
-            if d == 0:
-                exact += 1
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="JSON output path (default: a timestamped file under results/)")
+    args = parser.parse_args()
+    generated_at = datetime.now(timezone.utc)
 
-    lines = [
-        "# Real-world OCR validation — EasyOCR (deep-learning) results",
-        "",
-        "Validation set: sonnetechnology/license-plate-text-recognition-full",
-        "(HuggingFace, CC BY 4.0), test split — **882 real photographs** with plate",
-        "bounding boxes and ground-truth text (mostly US/EU plates).",
-        "",
-        "OCR engine: EasyOCR (CRAFT detection + CRNN recognition), the pretrained",
-        "deep-learning model the platform originally specified, replacing the",
-        "template-matching stand-in after its 0% real-world result.",
-        "",
-        "## Result (reads with confidence > 0.30)",
-        "",
-        f"- plates evaluated (≥3-char ground truth): **{n}**",
-        f"- exact matches: **{exact} ({100*exact/max(n,1):.1f}%)**",
-        f"- reads above confidence 0.30: {readable} ({100*readable/max(n,1):.1f}%)",
-        f"- character accuracy on those reads: **{100*char_correct/max(n_chars,1):.1f}%**",
-        "",
-        "## What this means",
-        "",
-        "The pretrained deep-learning recognizer reads real photographs far better",
-        "than the template matcher it replaced (0% → the numbers above), but it is",
-        "a general-purpose English model, not a plate-specialized one:",
-        "",
-        "- exact matches are limited by multi-fragment plates (the best-single-",
-        "  fragment heuristic drops state prefixes like 'MUR' from 'MUR 6785'),",
-        "  confusable glyphs on low-resolution crops (median crop is 92×79 px),",
-        "  and non-plate text picked up in some frames.",
-        "- character accuracy shows the underlying recognition is largely working;",
-        "  the remaining gap needs plate-domain fine-tuning (see NOTES.md).",
-        "",
-        "## What would close the gap (NOTES.md)",
-        "",
-        "- fine-tune the CRNN recognizer on a labeled real license-plate corpus",
-        "  (e.g. the train split of this dataset, or CCPD/Indian-plate datasets),",
-        "- plate-aware fragment merging (join fragments on one text line instead",
-        "  of best-single-fragment),",
-        "- country-specific plate-format postprocessing (the Indian-format remap",
-        "  already in the pipeline lifts synthetic-plate reads to 100%).",
-        "",
-    ]
-    REPORT.write_text("\n".join(lines))
-    print("\n".join(lines[:12]))
-    print(f"report written to {REPORT}")
+    # Measure the local recognizer even if the deployment opted into a remote VLM.
+    os.environ["VANTRA_VLM_FALLBACK"] = "0"
+    # A missing/corrupt checkpoint must abort visibly, not yield fallback scores.
+    checkpoint = parseq.checkpoint_path()
+    model = {**parseq.model_info(), "checkpoint_name": checkpoint.name,
+             "checkpoint_path": str(checkpoint)}
+    output = args.output or (REPO_ROOT / "results" /
+                             f"realworld_{parseq.MODEL_NAME}_{model['checkpoint_sha256'][:8]}_{generated_at.strftime('%Y%m%dT%H%M%S%fZ')}.json")
+    rows = pq.read_table(str(PARQUET)).to_pylist()
+    records = []
+    exact = readable = edits = reference_chars = empty = 0
+    for row_index, row in enumerate(rows):
+        supplied_label = row["target"][0]
+        target = re.sub(r"[^A-Z0-9]", "", supplied_label.upper())
+        if len(target) < 3:
+            continue
+        bbox = [int(v) for v in row["bbox"][0]]
+        with Image.open(io.BytesIO(row["image"]["bytes"])) as image:
+            crop = image.convert("RGB").crop(tuple(bbox))
+        text, confidence = ocr.read_plate(crop)
+        distance = lev(text, target)
+        exact += distance == 0
+        readable += bool(text and confidence > CONFIDENCE_THRESHOLD)
+        empty += not text
+        edits += distance
+        reference_chars += len(target)
+        records.append({"row_index": row_index, "supplied_label": supplied_label,
+                        "target": target, "bbox": bbox, "prediction": text,
+                        "confidence": confidence, "edit_distance": distance})
+
+    count = len(records)
+    result = {
+        "schema_version": 1,
+        "generated_at_utc": generated_at.isoformat(),
+        "engine": "PARSeq",
+        "model": model,
+        "dataset": {
+            "path": str(PARQUET),
+            "source_url": "https://huggingface.co/datasets/sonnetechnology/license-plate-text-recognition-full",
+            "license": "CC BY 4.0",
+            "split": "historically reused test",
+            "total_rows": len(rows),
+            "skipped_short_labels": len(rows) - count,
+            "label_provenance": "Dataset-supplied text includes TrOCR-generated pseudo-labels; no independent human transcription audit is performed here. Scores measure agreement with supplied annotations.",
+        },
+        "protocol": {
+            "crop": "first annotated plate bounding box per row",
+            "eligible_labels": "at least three characters after uppercase ASCII-alphanumeric normalization",
+            "recognition": "production read_plate using the configured PARSeq checkpoint, with remote VLM fallback disabled",
+            "preprocessing": "native PARSeq RGB 32x128 bicubic preprocessing; no external upscaling or positional remap",
+            "confidence_threshold": CONFIDENCE_THRESHOLD,
+            "metric_denominators": "Exact agreement uses every eligible image; CER divides the sum of Levenshtein edits by the sum of supplied-label characters over every eligible image, including low-confidence and empty predictions. CER is not clipped at 100%.",
+        },
+        "metrics": {
+            "evaluated_images": count,
+            "exact_matches": exact,
+            "exact_agreement_pct": 100 * exact / count if count else None,
+            "edit_distance_sum": edits,
+            "reference_characters": reference_chars,
+            "character_error_rate_pct": 100 * edits / reference_chars if reference_chars else None,
+            "empty_predictions": empty,
+            "reads_above_confidence_threshold": readable,
+            "reads_above_confidence_threshold_pct": 100 * readable / count if count else None,
+        },
+        "limitations": [
+            "Retrospective validation on a locally reused split, not a fresh prospective test.",
+            "Agreement with supplied pseudo-labels is not human-verified recognition accuracy.",
+            "Upstream pretraining overlap with evaluation images is unverified.",
+            "Annotated-crop recognition does not measure full-scene plate localization or end-to-end ANPR.",
+            "One PARSeq run is not a model comparison or proof of a globally best recognizer.",
+        ],
+        "predictions": records,
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    print(json.dumps({"engine": result["engine"], "model": model,
+                      "metrics": result["metrics"], "output": str(output)}, indent=2))
 
 
 if __name__ == "__main__":

@@ -118,6 +118,23 @@ export default function App() {
     setLiveEvents([])
   }
 
+  // removing a plate from the compare list also drops its trajectory from the
+  // map overlay and the shared timeline (compareResult drives both)
+  const removeComparePlate = (plate) => {
+    const remaining = comparePlates.filter(p => p !== plate)
+    setComparePlates(remaining)
+    if (!compareResult) return
+    if (remaining.length === 0) {
+      setCompareResult(null)   // nothing left to show
+      return
+    }
+    setCompareResult({
+      ...compareResult,
+      trajectories: compareResult.trajectories.filter(t => t.plate !== plate),
+      convoys: (compareResult.convoys || []).filter(c => !c.plates?.includes(plate)),
+    })
+  }
+
   const evaluateWhatIf = async (lat, lng) => {
     setWhatifBusy(true); setWhatifResult(null); setWhatifPoint({ lat, lng })
     const r = await api(`${API}/api/whatif/evaluate?lat=${lat}&lng=${lng}`, {
@@ -212,6 +229,12 @@ export default function App() {
         <button onClick={() => { setShowHeat(!showHeat); if (!showHeat) setRole('analyst') }}>
           {showHeat ? 'Hide' : 'Show'} heatmap
         </button>
+        <button onClick={() => {
+          setTrajectory(null); setSelectedDet(null); setActiveSession(null)
+          setCompareResult(null); setComparePlates([])
+          setWhatifPoint(null); setWhatifResult(null)
+          setLiveEvents([]); setSearchRes(null)
+        }}>Clear map</button>
         <select value={operator} onChange={e => setOperator(e.target.value)}
                 title="mock operator identity (audit logging)"
                 style={{ background: 'var(--bg)', color: 'var(--text)',
@@ -282,6 +305,15 @@ export default function App() {
                   setWhatifMode(false)
                   setWhatifPoint(null)
                   setWhatifResult(null)
+                }
+                // map overlays persist across tab switches — the only things that
+                // wipe the map are the Clear map button and entering Live mode
+                // (onLiveEvents). Entering Compare pre-adds the case you're looking
+                // at, so comparing it against another plate is one click.
+                if (t === 'compare' && trajectory?.plate
+                    && comparePlates.length < 6
+                    && !comparePlates.includes(trajectory.plate)) {
+                  setComparePlates([...comparePlates, trajectory.plate])
                 }
               }}>
                 {t === 'trajectory' ? 'Trajectory' : t[0].toUpperCase() + t.slice(1)}
@@ -420,6 +452,7 @@ export default function App() {
           {tab === 'compare' && (
             <ComparePanel
               onCompare={runCompare}
+              onRemovePlate={removeComparePlate}
               compareResult={compareResult}
               comparePlates={comparePlates}
               setComparePlates={setComparePlates}

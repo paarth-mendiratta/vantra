@@ -1,5 +1,6 @@
 """Runtime configuration for VANTRA backend."""
 from pathlib import Path
+from pydantic import Field
 
 from pydantic_settings import BaseSettings
 
@@ -12,6 +13,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://vantra:vantra@localhost:5432/vantra"
     image_dir: Path = IMAGE_DIR
     ocr_model_dir: Path = DATA_DIR / "models"
+    parseq_checkpoint: Path | None = DATA_DIR / "models" / "parseq_finetune_2026-11-25" / "full_lr2e5" / "recognizer.pt"
+    parseq_checkpoint_sha256: str | None = Field(default="7dc928883683fbb5e3c31a36ebdb706e5090ee0c47e83f617c8dbd3de59da02c", pattern=r"^[0-9a-fA-F]{64}$")
+    ocr_threads: int = Field(default=2, ge=1)
     # Matcher tuning
     max_ocr_conf_gap: float = 0.15          # OCR-conf-aware fuzzy threshold half-width
     appearance_margin: float = 0.06         # ambiguous if top-2 within this margin

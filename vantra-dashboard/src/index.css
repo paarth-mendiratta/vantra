@@ -243,14 +243,24 @@ body {
 
 .timeline { margin-bottom: 8px; }
 .tl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.tl-label { font-family: ui-monospace, monospace; font-size: 11px; width: 48px; }
+.cmp-plate-label {
+  background: #0d1117 !important; border: 1px solid #58a6ff66 !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.7) !important; color: #e6edf3;
+  font-family: ui-monospace, monospace; font-weight: 700; font-size: 11px;
+  padding: 1px 6px !important; border-radius: 5px; white-space: nowrap;
+}
+.cmp-plate-label::before { display: none !important; }
+
+.tl-label { font-family: ui-monospace, monospace; font-size: 10.5px; width: 88px; }
 .tl-track {
   position: relative; flex: 1; height: 14px;
   background: var(--border); border-radius: 7px;
+  overflow: hidden;   /* nothing escapes the pill */
 }
 .tl-dot {
   position: absolute; top: 2px; width: 10px; height: 10px;
   border-radius: 50%; border: 1px solid var(--bg);
+  transform: translateX(-50%);   /* centre the dot on its timestamp */
 }
 
 .before-after { width: 100%; border-collapse: collapse; font-size: 12px; }

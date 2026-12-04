@@ -18,7 +18,9 @@ services:
       - vantra_pgdata:/var/lib/postgresql/data
 
   api:
-    build: ./vantra-api
+    build:
+      context: .
+      dockerfile: vantra-api/Dockerfile
     environment:
       VANTRA_DATABASE_URL: postgresql://vantra:vantra@db:5432/vantra
     ports:
